@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ff">
+  <title>CyberQuest | The Digital Adventure</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #272445;
+      --muted: #77748d;
+      --purple: #7656e8;
+      --purple-dark: #5d40ce;
+      --mint: #bdf3d6;
+      --yellow: #ffdc69;
+      --coral: #ff8c79;
+      --paper: #fff;
+      --line: #eeebf6;
+      --shadow: 0 14px 40px rgba(65, 48, 119, .09);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(194, 247, 220, .4), transparent 27rem),
+        radial-gradient(ellipse at 90% 20%, rgba(255, 221, 143, .34), transparent 26rem),
+        #f8f7fc;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid #a28bff;
+      outline-offset: 3px;
+    }
+    .app-shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      min-height: 82px; display: flex; align-items: center; justify-content: space-between;
+      gap: 18px; border-bottom: 1px solid rgba(224, 220, 238, .8);
+    }
+    .nav-links[hidden] { display: none; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+    .brand-mark {
+      width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px;
+      color: #fff; background: var(--purple); font-size: 21px; box-shadow: 0 5px 0 #563bbd;
+    }
+    .brand-name { font: 700 21px "Fredoka", sans-serif; letter-spacing: -.3px; }
+    .brand-name span { color: var(--purple); }
+    .top-right, .nav-links { display: flex; align-items: center; gap: 10px; }
+    .coin-pill, .avatar-pill {
+      height: 42px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px;
+      border: 1px solid var(--line); border-radius: 999px; background: #fff;
+      font-weight: 800; box-shadow: 0 3px 12px rgba(65,48,119,.04);
+    }
+    .coin-pill { color: #785400; background: #fff9e5; border-color: #ffedb3; }
+    .avatar-pill { padding: 0 10px; font-size: 21px; }
+    .nav-links { margin-left: auto; margin-right: 12px; }
+    .nav-button {
+      border: 0; background: transparent; color: var(--muted); border-radius: 12px;
+      padding: 10px 12px; font-weight: 700; cursor: pointer;
+    }
+    .nav-button:hover, .nav-button.active { color: var(--purple); background: #f0edff; }
+    main { min-height: calc(100vh - 140px); padding: 34px 0 64px; }
+    .screen { animation: pop-in .36s ease both; }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .eyebrow { color: var(--purple); text-transform: uppercase; letter-spacing: 1.7px; font-weight: 800; font-size: 11px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: "Trebuchet MS", Arial, sans-serif; }
+    h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.05; letter-spacing: -1.5px; margin: 10px 0 16px; }
+    h2 { font-size: clamp(28px, 4vw, 39px); letter-spacing: -.7px; margin: 8px 0; }
+    h3 { font-size: 20px; margin: 0 0 7px; }
+    p { line-height: 1.65; color: var(--muted); }
+    .button {
+      min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border: 0; border-radius: 15px; padding: 0 21px; background: var(--purple); color: #fff;
+      font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 var(--purple-dark);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .button:hover { background: #6849db; transform: translateY(-2px); box-shadow: 0 7px 0 var(--purple-dark); }
+    .button:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--purple-dark); }
+    .button.secondary { color: var(--purple); background: #f0edff; box-shadow: none; }
+    .button.secondary:hover { background: #e8e2ff; }
+    .button.small { min-height: 38px; padding: 0 15px; border-radius: 12px; font-size: 13px; }
+    .button:disabled { cursor: not-allowed; opacity: .55; transform: none; box-shadow: none; }
+    .welcome {
+      min-height: 520px; display: grid; grid-template-columns: 1.04fr .96fr; align-items: center;
+      gap: 20px; padding: 26px 4%;
+    }
+    .welcome-copy { max-width: 520px; padding: 16px 0; }
+    .welcome-copy h1 span { color: var(--purple); }
+    .welcome-copy > p { font-size: 17px; max-width: 430px; margin-bottom: 26px; }
+    .welcome-art {
+      min-height: 410px; position: relative; display: grid; place-items: center; overflow: hidden;
+      border-radius: 38px; background: linear-gradient(145deg, #e5fff0, #e6e2ff 65%, #ffedc5);
+    }
+    .welcome-art:before, .welcome-art:after {
+      content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.5);
+    }
+    .welcome-art:before { width: 230px; height: 230px; top: 22px; right: 28px; }
+    .welcome-art:after { width: 140px; height: 140px; bottom: -38px; left: 18px; }
+    .hero-planet { position: absolute; font-size: 58px; top: 49px; right: 76px; animation: float 4s ease-in-out infinite; }
+    .hero-star { position: absolute; color: #f2b63e; font-size: 25px; }
+    .hero-star.one { left: 16%; top: 22%; } .hero-star.two { right: 17%; bottom: 25%; font-size: 19px; }
+    .hero-character {
+      position: relative; z-index: 1; width: 205px; height: 205px; display: grid; place-items: center;
+      border: 12px solid rgba(255,255,255,.75); border-radius: 50%; background: #ffcf71;
+      font-size: 105px; box-shadow: 0 17px 0 rgba(111, 82, 183, .12); animation: float 3.5s ease-in-out infinite;
+    }
+    .hero-label {
+      position: absolute; z-index: 2; bottom: 38px; left: 50%; transform: translateX(-50%);
+      white-space: nowrap; background: white; border-radius: 999px; padding: 10px 16px;
+      font-size: 13px; font-weight: 800; box-shadow: var(--shadow);
+    }
+    @keyframes float { 50% { transform: translateY(-9px) rotate(2deg); } }
+    .welcome-perks { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 24px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .welcome-perks span { display: flex; align-items: center; gap: 6px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 22px; }
+    .section-heading p { margin: 5px 0 0; }
+    .level-map {
+      position: relative; min-height: 420px; display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 14px; align-items: center; padding: 34px 15px; border: 1px solid #e9e7f1;
+      border-radius: 28px; background: linear-gradient(180deg, #edf9f1, #f3f0ff);
+      overflow: hidden; box-shadow: var(--shadow);
+    }
+    .map-cloud { position: absolute; font-size: 38px; opacity: .68; }
+    .map-cloud.a { left: 5%; top: 20px; } .map-cloud.b { right: 8%; bottom: 15px; }
+    .map-path {
+      position: absolute; left: 12%; right: 12%; top: 24%; bottom: 24%; z-index: 0;
+      border-top: 5px dotted #c2b4f6; border-bottom: 5px dotted #c2b4f6;
+    }
+    .map-level {
+      z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      border: 0; background: transparent; cursor: pointer; padding: 8px 2px; text-align: center;
+    }
+    .map-level:nth-of-type(odd) { transform: translateY(-27px); }
+    .map-level:nth-of-type(even) { transform: translateY(27px); }
+    .level-orb {
+      width: 80px; height: 80px; border: 5px solid #fff; border-radius: 50%; display: grid;
+      place-items: center; background: var(--purple); color: #fff; font: 700 28px "Trebuchet MS", Arial, sans-serif;
+      box-shadow: 0 7px 0 #6045c7, 0 12px 20px rgba(87,63,184,.15); transition: transform .18s ease;
+    }
+    .map-level:hover .level-orb { transform: scale(1.08) rotate(-5deg); }
+    .map-level.completed .level-orb { background: #36b47c; box-shadow: 0 7px 0 #218559, 0 12px 20px rgba(30,140,91,.16); }
+    .map-level.locked { cursor: not-allowed; }
+    .map-level.locked .level-orb { color: #a09bad; background: #e1deea; box-shadow: 0 7px 0 #c9c5d3; }
+    .map-level strong { font-size: 12px; max-width: 115px; }
+    .map-level small { color: var(--muted); font-size: 11px; }
+    .guide-card {
+      display: flex; align-items: center; gap: 15px; padding: 17px 19px; margin-top: 19px;
+      border: 1px solid #eae6fb; border-radius: 20px; background: #fff; box-shadow: var(--shadow);
+    }
+    .guide-face {
+      flex: 0 0 54px; height: 54px; display: grid; place-items: center; border-radius: 18px;
+      background: #fff1c8; font-size: 31px;
+    }
+    .guide-card p { margin: 2px 0 0; font-size: 13px; }
+    .puzzle-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(270px, .8fr); gap: 22px; align-items: start; }
+    .panel { border: 1px solid var(--line); border-radius: 24px; padding: 26px; background: #fff; box-shadow: var(--shadow); }
+    .puzzle-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .level-tag { padding: 8px 12px; color: var(--purple); border-radius: 999px; background: #f0edff; font-weight: 800; font-size: 12px; }
+    .level-progress { color: var(--muted); font-weight: 700; font-size: 12px; }
+    .puzzle-panel h2 { font-size: 32px; }
+    .puzzle-panel .intro { margin-bottom: 22px; }
+    .field-label { display: block; margin: 0 0 8px; font-size: 13px; font-weight: 800; }
+    .password-row { display: flex; gap: 8px; }
+    .password-row input {
+      flex: 1; min-width: 0; height: 49px; padding: 0 14px; border: 1.5px solid #ded9ee;
+      border-radius: 13px; color: var(--ink); background: #fcfbff;
+    }
+    .toggle-visibility { border: 1px solid var(--line); border-radius: 13px; background: #fff; cursor: pointer; padding: 0 12px; color: var(--purple); font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .input-hint { margin: 8px 0 14px; color: var(--muted); font-size: 12px; }
+    .strength-wrap { margin: 0 0 22px; }
+    .strength-track { height: 7px; overflow: hidden; border-radius: 99px; background: #eeedf4; }
+    .strength-fill { width: 0; height: 100%; border-radius: inherit; transition: width .25s ease, background .25s ease; }
+    .strength-copy { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .quiz-question { margin: 5px 0 12px; font-size: 14px; font-weight: 800; }
+    .answer-list { display: grid; gap: 9px; margin-bottom: 20px; }
+    .answer-option {
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px; border: 1px solid #ebe8f3;
+      border-radius: 14px; cursor: pointer; font-size: 13px; line-height: 1.45; transition: border .15s, background .15s;
+    }
+    .answer-option:hover { border-color: #c7bafa; background: #faf9ff; }
+    .answer-option:has(input:checked) { border-color: var(--purple); background: #f5f2ff; }
+    .answer-option input { accent-color: var(--purple); margin: 2px 0 0; }
+    .feedback { min-height: 22px; margin: 0 0 12px; color: #bd514b; font-size: 13px; font-weight: 700; }
+    .puzzle-side { display: grid; gap: 17px; }
+    .guide-panel { padding: 22px; background: #fff8e4; border: 1px solid #f9e7ad; border-radius: 23px; }
+    .guide-panel .guide-face { margin-bottom: 13px; }
+    .guide-panel p { font-size: 13px; margin: 0; }
+    .tip-panel { padding: 21px; border-radius: 23px; background: #effaf4; border: 1px solid #d7f0e1; }
+    .tip-panel h3 { font-size: 17px; }
+    .tip-panel p { font-size: 13px; margin: 0; }
+    .shop-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+    .shop-tab { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 9px 15px; color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .shop-tab.active { color: #fff; border-color: var(--purple); background: var(--purple); }
+    .shop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+    .shop-item { display: flex; min-height: 217px; flex-direction: column; align-items: center; text-align: center; padding: 18px 13px; border-radius: 21px; border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow); }
+    .item-art { width: 73px; height: 73px; display: grid; place-items: center; margin-bottom: 13px; border-radius: 23px; background: #f1efff; font-size: 43px; }
+    .shop-item:nth-child(3n + 2) .item-art { background: #fff2d1; }
+    .shop-item:nth-child(3n) .item-art { background: #e8f9ef; }
+    .shop-item h3 { font-size: 17px; }
+    .shop-item .item-type { color: var(--muted); font-size: 11px; margin: -3px 0 13px; }
+    .shop-item .button { margin-top: auto; }
+    .price { color: #80600c; font-size: 12px; font-weight: 800; }
+    .reward-hero { position: relative; overflow: hidden; text-align: center; padding: 37px 20px; border-radius: 28px; background: linear-gradient(135deg, #e8fff1, #f0eaff 60%, #fff4d6); }
+    .reward-emoji { font-size: 74px; animation: float 2.5s ease-in-out infinite; }
+    .reward-hero p { max-width: 500px; margin: 8px auto 20px; }
+    .reward-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 24px; }
+    .stat-card { padding: 19px; text-align: center; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+    .stat-card strong { display: block; color: var(--purple); font: 700 28px "Trebuchet MS", Arial, sans-serif; }
+    .stat-card span { color: var(--muted); font-weight: 700; font-size: 12px; }
+    .achievement-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+    .achievement {
+      display: flex; gap: 12px; align-items: center; padding: 13px 15px; border: 1px solid var(--line);
+      border-radius: 16px; background: #fff;
+    }
+    .achievement-icon { width: 39px; height: 39px; flex: 0 0 39px; display: grid; place-items: center; border-radius: 13px; background: #f0edff; font-size: 20px; }
+    .achievement strong { display: block; font-size: 13px; }
+    .achievement small { color: var(--muted); font-size: 11px; }
+    .empty-achievements { grid-column: 1 / -1; padding: 25px; text-align: center; color: var(--muted); border: 1px dashed #dcd7eb; border-radius: 18px; }
+    .celebration { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+    .confetti { position: absolute; top: -20px; width: 10px; height: 15px; border-radius: 3px; animation: confetti-fall 2.8s ease-in forwards; }
+    @keyframes confetti-fall { to { transform: translateY(110vh) rotate(720deg); opacity: .15; } }
+    .toast {
+      position: fixed; z-index: 10; bottom: 24px; left: 50%; transform: translate(-50%, 20px);
+      padding: 12px 18px; border-radius: 14px; color: #fff; background: #302b4d; font-size: 13px;
+      font-weight: 700; opacity: 0; pointer-events: none; transition: .2s ease;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    footer { padding: 0 0 28px; text-align: center; color: #9692a6; font-size: 11px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 760px) {
+      .app-shell { width: calc(100% - 26px); max-width: 600px; }
+      .topbar { min-height: 68px; flex-wrap: wrap; padding: 11px 0; }
+      .brand-mark { width: 36px; height: 36px; } .brand-name { font-size: 19px; }
+      .top-right { gap: 6px; } .coin-pill { height: 37px; padding: 0 10px; font-size: 13px; }
+      .avatar-pill { height: 37px; } .nav-links { order: 3; width: 100%; justify-content: center; margin: 4px 0 -4px; }
+      .nav-button { padding: 8px 14px; font-size: 12px; }
+      main { padding-top: 24px; }
+      .welcome { grid-template-columns: 1fr; padding: 14px 0; gap: 12px; }
+      .welcome-copy { text-align: center; margin: 0 auto; }
+      .welcome-copy > p { margin-left: auto; margin-right: auto; font-size: 15px; }
+      .welcome-perks { justify-content: center; }
+      .welcome-art { min-height: 300px; border-radius: 28px; }
+      .hero-character { width: 160px; height: 160px; font-size: 79px; border-width: 9px; }
+      .hero-planet { font-size: 46px; top: 28px; right: 42px; }
+      .hero-label { bottom: 23px; font-size: 12px; }
+      .level-map { min-height: auto; grid-template-columns: repeat(2, 1fr); padding: 18px 10px; gap: 12px; }
+      .map-path, .map-cloud { display: none; }
+      .map-level:nth-of-type(n) { transform: none; }
+      .level-orb { width: 65px; height: 65px; font-size: 23px; }
+      .section-heading { align-items: start; }
+      .section-heading .button { min-height: 40px; padding: 0 12px; font-size: 12px; }
+      .puzzle-layout { grid-template-columns: minmax(0, 1fr); }
+      .puzzle-layout > * { min-width: 0; }
+      .puzzle-side { grid-template-columns: repeat(2, 1fr); }
+      .panel { padding: 20px; }
+      .shop-grid { grid-template-columns: repeat(2, 1fr); gap: 11px; }
+      .shop-item { min-height: 205px; padding: 14px 10px; }
+      .reward-summary { gap: 8px; }
+      .stat-card { padding: 14px 5px; }
+      .stat-card strong { font-size: 23px; }
+      .achievement-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) {
+      .top-right { gap: 4px; } .avatar-pill { padding: 0 8px; }
+      .nav-links { gap: 1px; } .nav-button { padding: 8px 10px; }
+      .puzzle-side { grid-template-columns: 1fr; }
+      .password-row { gap: 5px; } .toggle-visibility { padding: 0 9px; }
+      .welcome-perks { gap: 9px 12px; font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin:14px 0 34px}
+    .card-grid .panel{display:flex;flex-direction:column;align-items:flex-start}
+    .card-grid .button{margin-top:auto}
+    .guide-pic{width:100%;height:220px;display:grid;place-items:center;border-radius:20px;margin-bottom:14px;background:linear-gradient(145deg,#e5fff0,#e6e2ff 65%,#ffedc5);font-size:90px;overflow:hidden}
+    .guide-pic img{max-width:100%;max-height:100%}
+    .nav-links{flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="CyberQuest home" data-action="home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-name">CYBER<span>QUEST</span></span>
+      </a>
+      <nav class="nav-links" id="main-nav" aria-label="Main navigation">
+        <button class="nav-button" data-action="games">🎮 Games</button>
+        <button class="nav-button" data-action="map">🗺️ Map</button>
+        <button class="nav-button" data-action="shop">🛍️ Shop</button>
+        <button class="nav-button" data-action="rewards">🏆 Rewards</button>
+      </nav>
+      <div class="top-right">
+        <div class="coin-pill" aria-label="Coins"><span aria-hidden="true">🪙</span><span id="coin-count">0</span></div>
+        <div class="avatar-pill" id="avatar-pill" aria-label="Your character">🌱</div>
+      </div>
+    </header>
+    <main id="app" aria-live="polite"></main>
+    <footer>Practice with pretend passwords only — never use a real password in a game. Your password text is never saved.</footer>
+  </div>
+  <div class="celebration" id="celebration" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "code-quest-progress-v1";
+      const starterItem = "sprout";
+      const items = [
+        { id: "sprout", name: "Sprout", type: "Character", emoji: "🌱", price: 0 },
+        { id: "fox", name: "Pixel Fox", type: "Character", emoji: "🦊", price: 60 },
+        { id: "robot", name: "Byte Bot", type: "Character", emoji: "🤖", price: 80 },
+        { id: "owl", name: "Professor Owl", type: "Character", emoji: "🦉", price: 100 },
+        { id: "cape", name: "Hero Cape", type: "Outfit", emoji: "🦸", price: 45 },
+        { id: "space", name: "Space Suit", type: "Outfit", emoji: "🧑‍🚀", price: 70 },
+        { id: "crown", name: "Star Crown", type: "Accessory", emoji: "👑", price: 35 },
+        { id: "glasses", name: "Cool Specs", type: "Accessory", emoji: "🕶️", price: 30 }
+      ];
+      const levels = [
+        {
+          title: "Password Meadow", icon: "🌼", rule: "Make it 8 or more characters.",
+          requirements: { minLength: 8 },
+          guide: "Every hero needs a secret code! Longer passwords are much harder to guess. Make up a pretend one just for this game.",
+          tip: "A longer password is usually stronger. Never reuse a password on different accounts.",
+          question: "Which password habit is safest?", answers: ["Use the same password everywhere", "Use a different password for each account", "Share it with your best friend"], correct: 1
+        },
+        {
+          title: "Uppercase Canyon", icon: "🏜️", rule: "Use 10+ characters, uppercase and lowercase letters, and a number.",
+          requirements: { minLength: 10, requiredTypes: ["uppercase", "lowercase", "number"] },
+          guide: "Mix things up! A blend of letter types and numbers makes a password harder to guess. Keep this one different from your first.",
+          tip: "A password manager can help keep your unique passwords safe. Ask a trusted adult before using one.",
+          question: "A website asks for your password in an unexpected email. What should you do?", answers: ["Click the link and sign in", "Reply with your password", "Don't click; go to the official site with help from a trusted adult"], correct: 2
+        },
+        {
+          title: "Symbol Swamp", icon: "🐸", rule: "Use 12+ characters, upper & lowercase letters, a number, and a symbol.",
+          requirements: { minLength: 12, requiredTypes: ["uppercase", "lowercase", "number", "symbol"] },
+          guide: "Symbols add another twist to your pretend password. Try a phrase that's easy for you to remember but hard for someone else to guess.",
+          tip: "A passphrase made from several unrelated words can be both memorable and strong.",
+          question: "What should you do with a one-time login code?", answers: ["Keep it private, even if someone asks", "Post it in a group chat", "Send it to anyone who says they are support"], correct: 0
+        },
+        {
+          title: "Phishing Peaks", icon: "⛰️", rule: "Use 14+ characters, with at least 3 of: uppercase, lowercase, number, symbol.",
+          requirements: { minLength: 14, minTypes: 3 },
+          guide: "Scammers can try to trick people with fake messages. Your password should be unique, and you should pause before clicking surprising links.",
+          tip: "Check who sent a message and where a link goes. If it feels suspicious, ask a trusted adult.",
+          question: "A message says “You won a prize!” and asks you to log in right now. What's safest?", answers: ["Click fast before it disappears", "Ignore the link and check with a trusted adult", "Enter your password to see the prize"], correct: 1
+        },
+        {
+          title: "MFA Moonbase", icon: "🚀", rule: "Use 16+ characters and at least 3 character types. Keep it unique!",
+          requirements: { minLength: 16, minTypes: 3 },
+          guide: "Build a stronger pretend passphrase, then choose the safest way to add another layer of account protection.",
+          tip: "Multi-factor authentication (MFA) adds a second check, like an authenticator app or a security key.",
+          question: "What does multi-factor authentication do?", answers: ["Adds another check to help protect your account", "Makes your password public", "Removes the need for a password everywhere"], correct: 0
+        },
+        {
+          title: "Privacy Harbor", icon: "🛟", rule: "Use 16+ characters and include uppercase, lowercase, a number, and a symbol.",
+          requirements: { minLength: 16, requiredTypes: ["uppercase", "lowercase", "number", "symbol"] },
+          guide: "You made it to the harbor! Protect your private details just like you protect your pretend password.",
+          tip: "Your home address, school, phone number, and passwords are private. Ask a trusted adult before sharing personal details online.",
+          question: "A new game profile asks for your home address and school. What should you do?", answers: ["Enter them so you can play", "Ask a trusted adult before sharing anything", "Post them in your public profile"], correct: 1
+        },
+        {
+          title: "Update Jungle", icon: "🌴", rule: "Use 17+ characters with all four character types.",
+          requirements: { minLength: 17, requiredTypes: ["uppercase", "lowercase", "number", "symbol"] },
+          guide: "The jungle is full of tempting shortcuts. Stick to trusted paths when updating or downloading apps.",
+          tip: "Install apps from official stores and keep devices updated with help from a trusted adult.",
+          question: "A pop-up says to download a mystery update from its link. What's safest?", answers: ["Download it right away", "Ask a trusted adult and use the device's official update settings", "Send the pop-up to friends"], correct: 1
+        },
+        {
+          title: "Kindness Kingdom", icon: "🏰", rule: "Use 18+ characters with all four character types.",
+          requirements: { minLength: 18, requiredTypes: ["uppercase", "lowercase", "number", "symbol"] },
+          guide: "A cyber hero helps make online spaces kinder and safer for everyone.",
+          tip: "If someone is mean online, don't retaliate. Save the message, block or report them, and tell a trusted adult.",
+          question: "Someone sends you unkind messages again and again. What is a good next step?", answers: ["Send mean messages back", "Keep it secret and feel bad alone", "Save the messages, block or report them, and tell a trusted adult"], correct: 2
+        },
+        {
+          title: "Signal Summit", icon: "📶", rule: "Use 19+ characters with all four character types.",
+          requirements: { minLength: 19, requiredTypes: ["uppercase", "lowercase", "number", "symbol"] },
+          guide: "You're almost at the summit! Check that your devices and connections are safe before signing in.",
+          tip: "Use trusted networks for sensitive accounts. Lock your screen when you step away from a device.",
+          question: "You need to sign in to an important account on public Wi-Fi. What should you do?", answers: ["Ask a trusted adult and wait for a trusted connection", "Use any open network without checking", "Share your login with someone nearby"], correct: 0
+        },
+        {
+          title: "Cyber Champion Castle", icon: "🐉", rule: "Final challenge: use 20+ characters and all four character types.",
+          requirements: { minLength: 20, requiredTypes: ["uppercase", "lowercase", "number", "symbol"] },
+          guide: "Final level! Put your password smarts and online safety instincts together to become a CyberQuest champion.",
+          tip: "If you get an unexpected sign-in alert, don't click its links. Visit the official app or website with help from a trusted adult.",
+          question: "You get an alert about a sign-in you don't recognize. What is safest?", answers: ["Ignore it and share the alert publicly", "Open the official app or site, secure your account, and tell a trusted adult", "Reply with your password so support can check"], correct: 1
+        }
+      ];
+      const freshProgress = () => ({ coins: 0, unlocked: 1, completed: [], owned: [starterItem], equipped: starterItem, games: [] });
+      let progress = loadProgress();
+      let screen = "welcome";
+      let activeLevel = 0;
+      let shopFilter = "All";
+      let toastTimer;
+      const usedPasswords = new Set();
+
+      function loadProgress() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (!saved || typeof saved !== "object") return freshProgress();
+          return {
+            games: Array.isArray(saved.games) ? saved.games : [],
+            coins: Number.isFinite(saved.coins) ? Math.max(0, saved.coins) : 0,
+            unlocked: Number.isInteger(saved.unlocked) ? Math.min(levels.length, Math.max(1, saved.unlocked)) : 1,
+            completed: Array.isArray(saved.completed) ? saved.completed.filter(n => Number.isInteger(n) && n >= 1 && n <= levels.length) : [],
+            owned: Array.isArray(saved.owned) ? [...new Set([starterItem, ...saved.owned.filter(id => items.some(item => item.id === id))])] : [starterItem],
+            equipped: items.some(item => item.id === saved.equipped) && (saved.owned || []).includes(saved.equipped) ? saved.equipped : starterItem
+          };
+        } catch (error) {
+          console.error("Could not load CyberQuest progress.", error);
+          return freshProgress();
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (error) {
+          console.error("Could not save CyberQuest progress.", error);
+          showToast("Progress couldn't be saved on this device.");
+        }
+      }
+
+      function render() {
+        document.getElementById("coin-count").textContent = progress.coins;
+        const equipped = items.find(item => item.id === progress.equipped) || items[0];
+        document.getElementById("avatar-pill").textContent = equipped.emoji;
+        
+        document.querySelectorAll(".nav-button").forEach(button => {
+          button.classList.toggle("active", button.dataset.action === screen || (screen === "puzzle" && button.dataset.action === "map"));
+        });
+        const app = document.getElementById("app");
+        if (screen === "welcome") app.innerHTML = welcomeTemplate();
+        if (screen === "map") app.innerHTML = mapTemplate();
+        if (screen === "puzzle") app.innerHTML = puzzleTemplate(activeLevel);
+        if (screen === "games") app.innerHTML = gamesTemplate();
+        if (screen === "learn") app.innerHTML = learnTemplate();
+        if (screen === "lab") app.innerHTML = labTemplate();
+        if (screen === "shop") app.innerHTML = shopTemplate();
+        if (screen === "rewards") app.innerHTML = rewardsTemplate();
+      }
+
+      function welcomeTemplate() {
+        const started = progress.completed.length > 0;
+        return `<section class="screen welcome">
+          <div class="welcome-copy">
+            <span class="eyebrow">Your cyber adventure starts here</span>
+            <h1>Think smart.<br>Play brave.<br><span>Stay cyber-safe.</span></h1>
+            <p>Explore a colorful world, craft one-of-a-kind pretend passwords, and learn the little things that keep your online world safer.</p>
+            <button class="button" data-action="map">${started ? "Continue your quest" : "Start my quest"} <span aria-hidden="true">→</span></button>
+            <div class="welcome-perks"><span>🧩 ${levels.length} fun missions</span><span>🪙 Earn coins</span><span>✨ Dress up your hero</span></div>
+          </div>
+          <div class="welcome-art" aria-label="Your friendly hero in a magical world">
+            <span class="hero-planet" aria-hidden="true">🪐</span><span class="hero-star one" aria-hidden="true">✦</span><span class="hero-star two" aria-hidden="true">✦</span>
+            <div class="hero-character" aria-hidden="true">${equippedEmoji()}</div>
+            <div class="hero-label">Hi, hero! Ready to explore? 👋</div>
+          </div>
+        </section>
+        <h2>Your adventure. Your team.</h2>
+        <div class="card-grid">${guide("questy","🧭","Questy","The explorer. Always asking questions, discovering secrets and finding creative ways to solve problems.")}${guide("byte","🤖","Byte","The tech expert. Loves technology, enjoys solving puzzles and knows that every clue matters.")}</div>
+        <h2>Mission control</h2>
+        <div class="card-grid">${tile("📘","Learning World","Explore digital safety and technology.","learn","Enter world")}${tile("⚡","Challenge Arena","Quizzes, riddles and brain tests.","games","Enter arena")}${tile("🔬","Cyber Lab","Test how strong a pretend password is.","lab","Enter lab")}${tile("🏆","Achievement Zone","See what you have completed.","rewards","View progress")}</div>`;
+      }
+
+      function guide(file, emoji, name, text) {
+        return `<article class="panel"><div class="guide-pic"><img src="${file}.png" alt="${name}" onerror="this.parentNode.textContent='${emoji}'"></div><h3>${name}</h3><p>${text}</p></article>`;
+      }
+      function tile(icon, title, text, action, label) {
+        return `<article class="panel"><div class="guide-face">${icon}</div><h3>${title}</h3><p>${text}</p><button class="button small" data-action="${action}">${label}</button></article>`;
+      }
+
+      const games = {
+        riddles: { icon:"🧩", title:"Cyber Riddles", qs:[
+          ["I am a fake message that fishes for your secrets. What am I?",["Phishing","Firewall","Backup"],0],
+          ["I stand guard between your network and unwanted traffic. What am I?",["Cookie","Firewall","Browser"],1],
+          ["I am a spare copy that saves the day when files are lost. What am I?",["Virus","Password","Backup"],2]]},
+        quiz: { icon:"🎯", title:"Quiz Arena", qs:[
+          ["Which password is strongest?",["123456","Mango-River-Drum-47!","password"],1],
+          ["What does the padlock and https usually mean?",["The connection is encrypted","The site is always honest","The site is free"],0],
+          ["When should you update your apps?",["Never","Only when they break","Soon after official updates arrive"],2]]},
+        threat: { icon:"🕵️", title:"Spot the Threat", qs:[
+          ["“Your account closes in 10 minutes! Click here.” What is the warning sign?",["Pressure to act fast","It uses words","It mentions an account"],0],
+          ["An email from support@paypa1.com asks you to log in. What is wrong?",["Nothing","The address is a lookalike","It is too short"],1],
+          ["A stranger asks for the code sent to your phone. What do you do?",["Send it","Send half","Keep it private and tell a trusted adult"],2]]}
+      };
+      let gameId = null, qIndex = 0, score = 0;
+
+      function gamesTemplate() {
+        if (!gameId) return `<section class="screen"><h2>The Cyber Arcade 🎮</h2><p>Pick a game. Win 40 coins the first time you get every answer right.</p><div class="card-grid">${Object.entries(games).map(([id,g]) => `<article class="panel"><div class="guide-face">${g.icon}</div><h3>${g.title}</h3><p>${progress.games.includes(id) ? "Completed ✓" : "3 questions"}</p><button class="button small" data-game="${id}">Play now</button></article>`).join("")}${tile("🔐","Digital Escape","Unlock ten stages, one by one.","map","Play now")}</div></section>`;
+        const g = games[gameId];
+        if (qIndex >= g.qs.length) return `<section class="screen reward-hero"><div class="reward-emoji">${score === g.qs.length ? "🏆" : "🌟"}</div><h2>You scored ${score}/${g.qs.length}</h2><button class="button" data-action="games">Back to arcade</button></section>`;
+        const [q, answers] = g.qs[qIndex];
+        return `<section class="screen panel"><span class="level-tag">${g.title}: ${qIndex + 1} of ${g.qs.length}</span><h3 style="margin-top:20px">${q}</h3><div class="answer-list">${answers.map((a,i) => `<button class="answer-option" data-ans="${i}">${a}</button>`).join("")}</div></section>`;
+      }
+      function learnTemplate() {
+        return `<section class="screen"><h2>Learning World 📘</h2><div class="card-grid">${[["Passwords","Use a long, different password for every account."],["Phishing","Pause before clicking surprise links or urgent messages."],["Networks","Public Wi-Fi is shared. Save sensitive sign-ins for trusted connections."],["Privacy","Keep your address, school, phone number and codes private."]].map(([t,p]) => `<article class="panel"><h3>${t}</h3><p>${p}</p></article>`).join("")}</div></section>`;
+      }
+      function labTemplate() {
+        return `<section class="screen panel"><h2>Cyber Lab 🔬</h2><p>Type a pretend password, never a real one. Nothing is saved.</p><div class="password-row"><input id="lab-pass" aria-label="Pretend password" autocomplete="off"></div><h3 id="lab-result" style="margin-top:16px" role="status">Start typing…</h3></section>`;
+      }
+
+      function equippedEmoji() {
+        return (items.find(item => item.id === progress.equipped) || items[0]).emoji;
+      }
+
+      function mapTemplate() {
+        const completed = progress.completed.length;
+        return `<section class="screen">
+          <div class="section-heading"><div><span class="eyebrow">Choose your next adventure</span><h2>Quest map 🗺️</h2><p>${completed} of ${levels.length} missions complete. Every new level is a new chance to learn!</p></div>
+            <button class="button secondary small" data-action="rewards">🏆 My rewards</button></div>
+          <div class="level-map"><div class="map-path"></div><span class="map-cloud a" aria-hidden="true">☁️</span><span class="map-cloud b" aria-hidden="true">☁️</span>
+            ${levels.map((level, i) => {
+              const n = i + 1, isDone = progress.completed.includes(n), isLocked = n > progress.unlocked;
+              return `<button class="map-level ${isDone ? "completed" : ""} ${isLocked ? "locked" : ""}" data-level="${n}" ${isLocked ? "disabled" : ""} aria-label="${isLocked ? "Locked" : `Play level ${n}: ${level.title}`}" >
+                <span class="level-orb">${isLocked ? "🔒" : isDone ? "✓" : level.icon}</span><strong>${level.title}</strong><small>${isDone ? "Complete!" : isLocked ? "Coming soon" : `Level ${n}`}</small></button>`;
+            }).join("")}
+          </div>
+          <div class="guide-card"><div class="guide-face" aria-hidden="true">🦉</div><div><strong>Professor Owl says...</strong><p>Every mission uses a different pretend password. Never type a real password here — your practice password stays on this screen and is never saved.</p></div></div>
+        </section>`;
+      }
+
+      function puzzleTemplate(index) {
+        const level = levels[index], number = index + 1;
+        return `<section class="screen">
+          <div class="section-heading"><div><span class="eyebrow">Mission ${number} of ${levels.length}</span><h2>${level.icon} ${level.title}</h2><p>Build a new pretend password and answer the safety question.</p></div><button class="button secondary small" data-action="map">← Back to map</button></div>
+          <div class="puzzle-layout">
+            <form class="panel puzzle-panel" id="challenge-form" data-level="${number}">
+              <div class="puzzle-topline"><span class="level-tag">🔐 Password challenge</span><span class="level-progress">+${30 + number * 10} coins</span></div>
+              <h2>Create a unique password</h2>
+              <p class="intro">Make up a password just for this game. Don't use your real password or anything you use on another account.</p>
+              <label class="field-label" for="practice-password">Your pretend password</label>
+              <div class="password-row"><input id="practice-password" name="password" type="password" placeholder="Type a pretend password..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="password-hint strength-copy" required><button class="toggle-visibility" type="button" data-action="toggle-password" aria-label="Show password">👁️ Show</button></div>
+              <p class="input-hint" id="password-hint">Your typing is hidden. Tap Show to preview. ${level.rule}</p>
+              <div class="strength-wrap" aria-live="polite"><div class="strength-track"><div class="strength-fill" id="strength-fill"></div></div><div class="strength-copy" id="strength-copy"><span>Practice password strength</span><span id="strength-label">—</span></div></div>
+              <p class="quiz-question">${level.question}</p>
+              <div class="answer-list">${level.answers.map((answer, i) => `<label class="answer-option"><input type="radio" name="answer" value="${i}" required><span>${answer}</span></label>`).join("")}</div>
+              <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+              <button class="button" type="submit">Complete mission <span aria-hidden="true">✨</span></button>
+            </form>
+            <aside class="puzzle-side">
+              <div class="guide-panel"><div class="guide-face" aria-hidden="true">${equippedEmoji()}</div><span class="eyebrow">Your guide</span><h3>You've got this!</h3><p>${level.guide}</p></div>
+              <div class="tip-panel"><h3>💡 Cyber tip</h3><p>${level.tip}</p></div>
+            </aside>
+          </div>
+        </section>`;
+      }
+
+      function shopTemplate() {
+        const categories = ["All", "Character", "Outfit", "Accessory"];
+        const filtered = shopFilter === "All" ? items : items.filter(item => item.type === shopFilter);
+        return `<section class="screen">
+          <div class="section-heading"><div><span class="eyebrow">Make your hero your own</span><h2>Character shop 🛍️</h2><p>Spend your quest coins on characters, outfits, and accessories.</p></div><span class="coin-pill">🪙 ${progress.coins}</span></div>
+          <div class="shop-tabs" role="tablist" aria-label="Shop categories">${categories.map(category => `<button class="shop-tab ${shopFilter === category ? "active" : ""}" role="tab" aria-selected="${shopFilter === category}" data-filter="${category}">${category === "All" ? "✨" : category === "Character" ? "🙂" : category === "Outfit" ? "🦸" : "🎩"} ${category === "All" ? "All" : category + "s"}</button>`).join("")}</div>
+          <div class="shop-grid">${filtered.map(item => {
+            const owned = progress.owned.includes(item.id), equipped = progress.equipped === item.id;
+            return `<article class="shop-item"><div class="item-art" aria-hidden="true">${item.emoji}</div><h3>${item.name}</h3><p class="item-type">${item.type}</p>
+              ${equipped ? `<button class="button secondary small" disabled>✓ Equipped</button>` : owned ? `<button class="button secondary small" data-equip="${item.id}">Equip</button>` : `<button class="button small" data-buy="${item.id}" ${progress.coins < item.price ? "disabled" : ""}>🪙 ${item.price}</button>`}</article>`;
+          }).join("")}</div>
+        </section>`;
+      }
+
+      function rewardsTemplate() {
+        const done = progress.completed.length;
+        return `<section class="screen">
+          <div class="section-heading"><div><span class="eyebrow">Look how far you've come!</span><h2>Your rewards 🏆</h2><p>Your progress is saved on this device. Password text is never stored.</p></div><button class="button secondary small" data-action="map">🗺️ Quest map</button></div>
+          <div class="reward-hero"><div class="reward-emoji" aria-hidden="true">${done === levels.length ? "🏆" : "🌟"}</div><h2>${done === levels.length ? "Cyber hero champion!" : done ? "You're on a roll!" : "Your adventure awaits!"}</h2><p>${done === levels.length ? "You finished every mission and learned some brilliant online safety habits." : done ? "Keep exploring to collect more badges and build your cyber smarts." : "Complete a mission to earn coins, unlock your first badge, and grow your cyber smarts."}</p><button class="button" data-action="${done ? "map" : "map"}">${done ? "Explore the map" : "Start a mission"} →</button></div>
+          <div class="reward-summary"><div class="stat-card"><strong>${progress.coins} 🪙</strong><span>Coins collected</span></div><div class="stat-card"><strong>${done}/${levels.length}</strong><span>Missions complete</span></div><div class="stat-card"><strong>${progress.owned.length}</strong><span>Hero items owned</span></div></div>
+          <h3>Mission badges</h3><div class="achievement-list">${levels.map((level, i) => progress.completed.includes(i + 1) ? `<div class="achievement"><span class="achievement-icon">${level.icon}</span><div><strong>${level.title}</strong><small>Mission ${i + 1} • Cyber safety star</small></div></div>` : "").join("") || `<div class="empty-achievements">Your first badge is waiting on the quest map! 🧭</div>`}</div>
+        </section>`;
+      }
+
+      function scorePassword(value, levelIndex) {
+        const requirements = levels[levelIndex].requirements;
+        const types = {
+          uppercase: /[A-Z]/.test(value),
+          lowercase: /[a-z]/.test(value),
+          number: /\d/.test(value),
+          symbol: /[^A-Za-z0-9]/.test(value)
+        };
+        const typeCount = Object.values(types).filter(Boolean).length;
+        const typesOk = (requirements.requiredTypes || []).every(type => types[type])
+          && typeCount >= (requirements.minTypes || 0);
+        const meets = value.length >= requirements.minLength && typesOk;
+        const score = Math.min(100, Math.round(Math.min(value.length / requirements.minLength, 1) * 65 + Math.min(typeCount / 4, 1) * 35));
+        return { meets, score };
+      }
+
+      function showStrength() {
+        const input = document.getElementById("practice-password");
+        if (!input) return;
+        const { score } = scorePassword(input.value, activeLevel);
+        const fill = document.getElementById("strength-fill");
+        const label = document.getElementById("strength-label");
+        fill.style.width = input.value ? `${Math.max(8, score)}%` : "0";
+        fill.style.background = score < 45 ? "#ff8c79" : score < 75 ? "#ffca5c" : "#48c78e";
+        label.textContent = input.value ? score < 45 ? "Getting started" : score < 75 ? "Getting stronger" : "Super strong!" : "—";
+      }
+
+      function completeLevel(levelNumber) {
+        const reward = 30 + levelNumber * 10;
+        if (!progress.completed.includes(levelNumber)) {
+          progress.completed.push(levelNumber);
+          progress.coins += reward;
+          progress.unlocked = Math.max(progress.unlocked, Math.min(levels.length, levelNumber + 1));
+        }
+        saveProgress();
+        screen = "rewards";
+        render();
+        celebrate();
+      }
+
+      function celebrate() {
+        const area = document.getElementById("celebration");
+        const colors = ["#7656e8", "#ffca5c", "#48c78e", "#ff8c79", "#69bce8"];
+        area.innerHTML = Array.from({ length: 45 }, (_, i) => `<span class="confetti" style="left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-delay:${Math.random() * .65}s"></span>`).join("");
+        setTimeout(() => { area.innerHTML = ""; }, 3500);
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      document.addEventListener("click", event => {
+        const actionElement = event.target.closest("[data-action]");
+        if (actionElement) {
+          const action = actionElement.dataset.action;
+          if (action === "toggle-password") {
+            const input = document.getElementById("practice-password");
+            const showPassword = input.type === "password";
+            input.type = showPassword ? "text" : "password";
+            actionElement.textContent = showPassword ? "🙈 Hide" : "👁️ Show";
+            actionElement.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+          } else if (action === "home") { event.preventDefault(); screen = "welcome"; render(); }
+          else if (action === "map") { screen = "map"; render(); }
+          else if (action === "games") { gameId = null; screen = "games"; render(); }
+          else if (action === "learn" || action === "lab") { screen = action; render(); }
+          else if (action === "shop") { screen = "shop"; render(); }
+          else if (action === "rewards") { screen = "rewards"; render(); }
+        }
+        const levelButton = event.target.closest(".map-level[data-level]");
+        if (levelButton && !levelButton.disabled) {
+          activeLevel = Number(levelButton.dataset.level) - 1;
+          screen = "puzzle";
+          render();
+        }
+        const gameButton = event.target.closest("[data-game]");
+        if (gameButton) { gameId = gameButton.dataset.game; qIndex = 0; score = 0; render(); }
+        const ansButton = event.target.closest("[data-ans]");
+        if (ansButton) {
+          const g = games[gameId], right = Number(ansButton.dataset.ans) === g.qs[qIndex][2];
+          if (right) score++;
+          showToast(right ? "Correct!" : `Answer: ${g.qs[qIndex][1][g.qs[qIndex][2]]}`);
+          qIndex++;
+          if (qIndex === g.qs.length && score === g.qs.length && !progress.games.includes(gameId)) {
+            progress.games.push(gameId); progress.coins += 40; saveProgress(); celebrate();
+          }
+          render();
+        }
+        const filterButton = event.target.closest("[data-filter]");
+        if (filterButton) { shopFilter = filterButton.dataset.filter; render(); }
+        const buyButton = event.target.closest("[data-buy]");
+        if (buyButton) {
+          const item = items.find(entry => entry.id === buyButton.dataset.buy);
+          if (!item || progress.owned.includes(item.id) || progress.coins < item.price) return;
+          progress.coins -= item.price;
+          progress.owned.push(item.id);
+          progress.equipped = item.id;
+          saveProgress();
+          render();
+          showToast(`${item.name} is yours!`);
+        }
+        const equipButton = event.target.closest("[data-equip]");
+        if (equipButton) {
+          if (!progress.owned.includes(equipButton.dataset.equip)) return;
+          progress.equipped = equipButton.dataset.equip;
+          saveProgress();
+          render();
+          showToast("Your hero is ready for adventure!");
+        }
+      });
+
+      document.addEventListener("input", event => {
+        if (event.target.id === "practice-password") showStrength();
+        if (event.target.id === "lab-pass") {
+          const v = event.target.value;
+          const kinds = [/[A-Z]/,/[a-z]/,/\d/,/[^A-Za-z0-9]/].filter(r => r.test(v)).length;
+          document.getElementById("lab-result").textContent = !v ? "Start typing…" : v.length >= 14 && kinds >= 3 ? "💪 Strong" : v.length >= 10 ? "🙂 Getting stronger" : "🌱 Too short. Add more characters.";
+        }
+      });
+
+      document.addEventListener("submit", event => {
+        if (event.target.id !== "challenge-form") return;
+        event.preventDefault();
+        const form = event.target;
+        const number = Number(form.dataset.level);
+        const password = form.elements.password.value;
+        const answer = form.querySelector('input[name="answer"]:checked');
+        const feedback = document.getElementById("feedback");
+        const result = scorePassword(password, number - 1);
+        if (!result.meets) {
+          feedback.textContent = "Your pretend password needs a little more power. Check the requirements above!";
+          return;
+        }
+        if (usedPasswords.has(password)) {
+          feedback.textContent = "This pretend password already unlocked a mission. Make a different one for every level!";
+          return;
+        }
+        if (!answer) {
+          feedback.textContent = "Choose an answer to the safety question too.";
+          return;
+        }
+        if (Number(answer.value) !== levels[number - 1].correct) {
+          feedback.textContent = "Not quite! Think about what keeps an account safe and try again.";
+          return;
+        }
+        usedPasswords.add(password);
+        completeLevel(number);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
